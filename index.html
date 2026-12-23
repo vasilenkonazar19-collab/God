@@ -63,7 +63,7 @@ body[data-theme=party] .scene{background:radial-gradient(circle at 50% 20%,#3220
 <header>
  <div class="brand"><span class="brand-mark">✧</span><div>Christmas<small>THE MAGIC OF TIME</small></div></div>
  <nav class="nav"><a class="active" href="#home">Главная</a><a href="#worlds" data-open="city">Миры</a><a href="#worlds" data-open="wish">Желания</a><a href="#worlds" data-open="tree">Ёлка</a><a href="#worlds" data-open="star">Предсказания</a></nav>
- <div class="tools"><button id="music" title="Звук">♫</button><button id="day" title="Сменить атмосферу">☾</button></div>
+ <div class="tools"><button id="music" title="Звук" aria-pressed="false">♫</button><button id="day" title="Сменить атмосферу">☾</button></div>
 </header>
 <main id="home">
  <section class="hero">
@@ -198,13 +198,24 @@ function shake(t,v){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),a=
 function schedule(){const S=songs[track],[bar,list]=harm[track],ch=list.split(' ');while(next<ac.currentTime+.35){const[n,d]=S.n[step%S.n.length],len=d*S.t,f=hz(n);chime(f*2,next,len+.9,.22);tone(f,next,len+.2,.12,'triangle',.02);
 for(let u=0;u<+d;u++){const t=next+u*S.t,b=beat+u,c=chords[ch[Math.floor(b/bar)%ch.length]].split(' ').map(hz);if(b%bar===0){c.forEach(x=>tone(x,t,bar*S.t+.3,.07,'triangle',.12));tone(c[0]/2,t,bar*S.t*.7,.22)}else if(b%2===0)tone(c[0]*.75,t,S.t*1.6,.12);shake(t,b%2?.09:.18)}
 beat+=+d;next+=len;step++}}
-function stopMusic(){clearInterval(timer);if(master){master.disconnect();master=null}}
-function startMusic(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();stopMusic();ac.resume();
-if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);noise.getChannelData(0).forEach((_,i,a)=>a[i]=Math.random()*2-1)}
-master=ac.createDynamicsCompressor();master.threshold.value=-16;master.ratio.value=5;const out=ac.createGain();out.gain.value=1.3;master.connect(out).connect(ac.destination);
-bus=ac.createGain();bus.gain.value=.9;bus.connect(master);verb=ac.createConvolver();const L=ac.sampleRate*2,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);for(let i=0;i<L;i++)q[i]=(Math.random()*2-1)*(1-i/L)**3}verb.buffer=ir;const wet=ac.createGain();wet.gain.value=.28;bus.connect(verb).connect(wet).connect(master);
-step=0;beat={sweet:4,dawn:8}[track]||0;next=ac.currentTime+.05;schedule();timer=setInterval(schedule,100)}
-function setMusic(v){playing=v;v?startMusic():stopMusic();$('music').setAttribute('aria-pressed',v);$('cityMusic').textContent=v?'Выключить музыку':'Включить музыку'}
+const musicTracks={
+ ice:'music/ikson-christmas.mp3',
+ aurora:'music/ryan-little-day-8.mp3',
+ sweet:'music/jingle-punks-deck-the-halls-instrumental.mp3',
+ dawn:'music/twin-musicom-canon-and-variation.mp3',
+ party:'music/kevin-macleod-deck-the-halls-b.mp3',
+ city:'music/kevin-macleod-deck-the-halls-b.mp3',
+ tree:'music/jingle-punks-deck-the-halls-instrumental.mp3'
+};
+let mp3=null;
+function stopMusic(){clearInterval(timer);if(master){master.disconnect();master=null}if(mp3){mp3.pause();mp3.currentTime=0}}
+function startMusic(){
+ stopMusic();
+ const file=musicTracks[track]||musicTracks.ice;
+ mp3=new Audio(file);mp3.loop=true;mp3.volume=.42;mp3.preload='auto';
+ mp3.play().catch(()=>{});
+}
+function setMusic(v){playing=v;if(v)startMusic();else stopMusic();$('music').setAttribute('aria-pressed',v);$('cityMusic').textContent=v?'Выключить музыку':'Включить музыку'}
 $('music').onclick=$('cityMusic').onclick=()=>setMusic(!playing);
 let engine,current;
 const label=()=>$('cityLights').textContent=current&&current.units.some(u=>u.on)?'Выключить всё':'Включить всё';
