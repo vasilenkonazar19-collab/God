@@ -236,7 +236,7 @@ return{sc,units,anim,add,glow,unit,fir}}
 function buildCity(){const w=world(),{sc,anim,add,glow,unit,fir}=w,white=mat(0xeef6ff,{roughness:.5});
 add(cyl(30,31,1,96),mat(0xc9defc),0,-.5,0);add(new T.RingGeometry(5.2,7.4,80),mat(0x5fb4e8,{metalness:.6,roughness:.15}),0,.02,0).rotation.x=-Math.PI/2;
 add(ball(2.6),basic(0xfff4d6),-24,24,-38);glow(0xbfd8ff,20,-24,24,-38);
-for(let i=0;i<26;i++){const a=i/26*6.283,h=9+(i*7%8),R=40;add(cone(7,h,6),mat(0x2a4a80,{flatShading:true}),Math.cos(a)*R,h/2-1,Math.sin(a)*R);add(cone(2.45,h*.35,6),white,Math.cos(a)*R,h*.825-1,Math.sin(a)*R)}
+for(let i=0;i<26;i++){const a=i/26*6.283,h=9+(i*7%8),R=40;add(cone(7,h,6),mat(0x2a4a80,{flatShading:true}),Math.cos(a)*R,h/2-1,Math.sin(a)*R);add(cone(2.6,h*.35,6),white,Math.cos(a)*R,h*.825-.82,Math.sin(a)*R)}
 for(let k=0;k<3;k++){const g=new T.PlaneGeometry(90,7,90,1),q=g.attributes.position;for(let i=0;i<q.count;i++)q.setY(i,q.getY(i)+Math.sin(q.getX(i)*.12+k*2)*3);const m=new T.MeshBasicMaterial({color:[0x2dffc0,0x3fa9ff,0x9a6bff][k],transparent:true,opacity:.14,side:2,depthWrite:false,blending:T.AdditiveBlending}),o=add(g,m,0,22+k*3,-42-k*3);o.raycast=()=>{};anim.push(ms=>o.position.x=Math.sin(ms*.00015+k)*6)}
 const walls=[0xc4524a,0x3f74b5,0x9460ad,0x3c9474,0xd09a3e,0xb85c82];
 function house(x,z,i){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);sc.add(g);const u=unit(g),h=1.7+(i*5%7)*.16,warm=new T.Color(0xffc766),win=basic(warm.clone());u.mats.push({m:win,c:warm,i:-1});
@@ -269,7 +269,7 @@ let start=-1;g.userData.hit=()=>start=performance.now();anim.push(ms=>{const t=(
 for(let i=0;i<30;i++){const a=i/30*6.283;fir(Math.cos(a)*(10+i%3),Math.sin(a)*(10+i%3),.9+(i%4)*.2)}
 const l=new T.PointLight(0xffc46a,60,20);l.position.set(3,5,5);sc.add(l);
 return{...w,look:4,dist:19,min:9,max:28,pitch:.22}}
-const made={},cam=new T.PerspectiveCamera(45,1,.1,300),ray=new T.Raycaster(),pts=new Map();let yaw=0,pitch=.4,dist=30,pinch=0,moved=0,running=false,shown;
+const made={},cam=new T.PerspectiveCamera(45,1,1,300),ray=new T.Raycaster(),pts=new Map();let yaw=0,pitch=.4,dist=30,pinch=0,moved=0,running=false,shown;
 const zoom=k=>{if(current)dist=Math.min(current.max,Math.max(current.min,dist*k))};
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else moved=99;pts.set(e.pointerId,e);pinch=0};
 cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);const dx=e.clientX-o.clientX,dy=e.clientY-o.clientY;moved+=Math.abs(dx)+Math.abs(dy);
